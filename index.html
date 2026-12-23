@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wave Radio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 5% 48px;max-width:1190px;background:#f6f5ef;color:#192e30;font:15px "Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid #ced4ce;background:white;padding:11px 15px;border-radius:12px;min-width:0}
+button,select{cursor:pointer}button:hover{filter:brightness(.95)}button:disabled{opacity:.5;cursor:wait}
+header,.line,.card,.controls,nav,form{display:flex;align-items:center;gap:12px}
+header{padding:28px 0;justify-content:space-between;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:750;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+.logo svg{color:#e7522b}
+#device{background:#e6ebe4;border:none;border-radius:30px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#102c30,#214b4e);border-radius:24px;padding:36px 4%;color:#fffdf5;isolation:isolate}
+.record{position:absolute;border-radius:50%;width:49%;aspect-ratio:1;right:-4%;top:50%;transform:translateY(-50%);background:repeating-radial-gradient(circle,#0c181b 0 2px,#223437 3px,#0c181b 4px 5px);box-shadow:0 12px 45px #001a;z-index:-1;display:grid;place-items:center}
+.record:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent,#b2d0c533,transparent 27%,transparent 45%,#afd3c529,transparent 75%)}
+.label{width:39%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#112527 0 5%,#ffbb84 5% 6%,transparent 6%),repeating-radial-gradient(ellipse at 25% 115%,#ffbb78 0 7%,#ef633a 7% 14%);border:6px solid #ef633a}
+.on .label{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#status{color:#ffb591;font-weight:650;letter-spacing:1.4px;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(30px,4vw,52px);line-height:1.1;letter-spacing:-1.6px;margin:16px 0 6px;overflow-wrap:anywhere}
+.copy{width:58%}
+#sub{color:#c1d4cf;font-size:16px}
+.controls{gap:18px;margin-top:30px}
+#toggle{background:#ff7042;border:0;width:58px;height:58px;border-radius:50%;color:#102729;padding:0;display:grid;place-items:center}
+input[type=range]{padding:0;accent-color:#ff845b;width:135px}
+nav{margin:30px 0 20px;flex-wrap:wrap;gap:6px}
+nav button{border:0;background:transparent;font-weight:600}
+nav button.active,.dark{background:#17383b;color:white}
+#add{margin-left:auto;border:1px solid #cbd0c9}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{background:white;border:1px solid #e1e4db;border-radius:16px;padding:12px;gap:2px}
+.card:hover{border-color:#859f9c}.selected{border-color:#e8643b;background:#fff8f1}
+.card button{padding:0;border:none;background:none}
+.station{display:flex;text-align:left;align-items:center;flex:1;gap:13px}
+.station span{overflow:hidden}.station strong,.station small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.station strong{font-size:16px}.station small,footer,.hint{color:#607371;margin-top:5px}
+.art{display:grid;place-items:center;flex:none;border-radius:11px;width:58px;height:58px}
+.star{width:32px;font-size:24px;color:#677c79}.saved{color:#e85529}
+footer{margin-top:26px;font-size:13px}
+dialog{border:0;border-radius:20px;padding:26px;color:inherit;width:min(455px,94vw)}dialog::backdrop{background:#10272980}
+dialog button,dialog input,dialog select{width:100%;margin:5px 0}
+h2{margin:0 0 10px}p{line-height:1.55}
+form{margin-bottom:16px}form input{flex:1}
+[hidden]{display:none!important}
+#note{background:#ffe1cd;padding:14px;border-radius:12px;margin-top:14px}
+@media(max-width:940px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#grid{grid-template-columns:minmax(0,1fr)}.station strong{white-space:normal;overflow-wrap:anywhere}.star{flex:none}.record{right:-22%;width:65%;top:39%}.hero{padding:25px 20px}.copy{width:70%}.controls{gap:10px}nav button{padding:10px 8px}header{padding:18px 0}.logo{font-size:21px}#device{font-size:13px;max-width:53%}}
+@media(prefers-reduced-motion:reduce){.on .label{animation:none}}
+details{margin:20px 0;line-height:1.5}summary{cursor:pointer;font-weight:600}details a{display:inline-block;color:#175f54;margin:0 18px 10px 0}
+nav{gap:3px}#grid:empty{grid-template-columns:1fr}
+@media(max-width:650px){nav{margin:18px 0 12px}nav button{font-size:14px}.copy{width:78%}h1{font-size:27px}}
+nav button:nth-child(6){order:-2}nav button:nth-child(4){order:-1}
+#mix{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px}
+#mix button{padding:8px 13px;font-size:14px;border-radius:24px}
+#mix .chosen{background:#d9ebe3;border-color:#619487}
+#find{flex-wrap:wrap}#find input{min-width:135px}#find select{max-width:100%}
+#more{display:block;margin:20px auto}
+#heading{font-size:19px;letter-spacing:-.4px;margin-bottom:12px}
+@media(max-width:650px){#find select{width:100%}nav{gap:5px}nav button{padding:9px 10px}#add{margin:0}}
+</style>
+<header><div class="logo"><svg width="36" height="34" viewBox="0 0 36 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 14v6m7-12v18m8-23v28m8-22v16m7-11v6"/></svg>Wave Radio</div><button id="phone" style="margin-left:auto">Phone remote</button><button id="device">＋ Connect SoundTouch</button></header>
+<section class="hero" id="hero">
+<div class="record"><div class="label"></div></div>
+<div class="copy"><div id="status" role="status">Ready to tune in</div><h1 id="title"></h1><div id="sub"></div></div>
+<div class="controls"><button id="toggle" aria-label="Play"></button>
+<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+<input aria-label="Volume" type="range" id="vol" value="30" disabled><span id="level">—</span></div>
+</section>
+<div id="note" role="alert" hidden></div>
+<nav><button>Christmas</button><button>Favorites</button><button>Decades</button><button>All radio</button><button>World</button><button class="active">New Year’s party</button><button id="add">＋ Add station</button></nav>
+<h2 id="heading"></h2><div id="mix"></div>
+<form id="find" hidden><select id="field" aria-label="Search by"><option value="name">Station name</option><option value="tag">Genre</option><option value="country">Country</option><option value="language">Language</option></select><input id="q" placeholder="Search Radio Browser by station name" maxlength="300"><button class="dark">Search</button></form>
+<div id="grid"></div><button id="more" hidden>Load more stations</button>
+
+<footer>Keep Wave Radio running while you listen. &nbsp; • &nbsp; Station search via Radio Browser</footer>
+<dialog id="pairing"><h2>Phone remote</h2><p id="instructions"></p>
+<img id="qr" alt="Scan to connect" hidden style="width:100%;max-width:260px;display:block;margin:auto">
+<p class="hint">Keep this PC awake and Wave Radio running. Only share this code on trusted home Wi-Fi. Restarting the app expires the code.</p>
+<button id="revoke">Disconnect all phones</button><button class="dark" onclick="this.parentNode.close()">Done</button></dialog>
+<dialog id="outputs"><h2>Choose your speaker</h2>
+<p class="hint">Connect your SoundTouch and this PC to the same home network. If Windows asks, allow Wave Radio on trusted private networks.</p>
+<div id="choices"></div><button id="scan">Find SoundTouch speakers</button>
+<form id="manual"><input id="ip" placeholder="Speaker IP, e.g. 192.168.1.20" required aria-label="Speaker IP"><button style="width:auto" class="dark">Connect</button></form>
+<p id="msg" role="status"></p>
+<hr><p class="hint">Using Bluetooth or AUX? Select your Bose as the Windows audio output first.</p>
+<button id="pc">Use PC audio</button><button onclick="this.parentNode.close()">Cancel</button></dialog>
+<dialog id="custom"><h2>Add to favorites</h2><p>Use a direct MP3 or AAC stream URL. Station websites and playlists won’t work.</p>
+<form id="create" style="display:block"><input id="name" placeholder="Station name" required maxlength="80"><input id="url" type="url" pattern="https?://.+" placeholder="https://…" required><button class="dark">Save station</button></form><button onclick="this.parentNode.close()">Cancel</button></dialog>
+<audio id="audio"></audio>
+<script>
+const $=id=>document.getElementById(id), audio=$('audio'), vol=$('vol'), tabs=[...document.querySelectorAll('nav button')].slice(0,6)
+const collections=[
+ ['Christmas','Christmas hits','Holiday','Christmas jazz','Classical Christmas'],
+ [],
+ ['60s','70s','80s','90s','00s','2010s'],
+ ['Popular','Pop','Dance','Rock','Jazz','Classical','News','Sports','Country','Bollywood','Tamil','Malayalam','Hindi','Punjabi','K-pop','Reggae','Latin','Chillout'],
+ ['Canada','United States','United Kingdom','India','Brazil','France','Germany','Japan','Mexico','Spain','Australia'],
+ ['Party','New Year','Dance','Disco','EDM','House','Hip hop','Latin','Bollywood','Punjabi']
+]
+let category='Party',nextPage=null,revision=0
+let fav=JSON.parse(localStorage.fav||'[]'), station=['Pick a station','Live radio',''], output='', active=false, busy=false, page=5, results=[], empty='Search thousands of stations by name.', started=0, pending=false
+const mobile=location.hostname!=='127.0.0.1'
+if(mobile&&location.hash){localStorage.remoteKey=location.hash.slice(1);history.replaceState(null,'','/')}
+async function api(op,body={}){
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Remote':mobile?localStorage.remoteKey||'':''},body:JSON.stringify({op,ip:output,...body})})
+ const j=await r.json()
+ if(j.error)throw Error(j.error)
+ return j.data
+}
+function note(s=''){$('note').hidden=!s;$('note').textContent=s}
+function display(s){
+ $('status').textContent=s
+ $('title').textContent=station[0];$('sub').textContent=station[1]
+ $('hero').classList.toggle('on',active)
+ $('toggle').ariaLabel=active?'Stop':'Play'
+ $('toggle').innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="'+(active?'M5 5h14v14H5z':'M6 3v18l15-9z')+'"/></svg>'
+}
+function art(n){
+ const colors=['#f96d41','#374e83','#32685f','#923c58','#8971b7','#edb346']
+ const i=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)
+ const shapes=['<circle cx="8" cy="50" r="37"/><circle cx="50" cy="8" r="18"/>','<path d="M-10 10Q30 65 70 10M-10 25Q30 80 70 25M-10 -5Q30 50 70 -5"/>','<path d="M0 60L30 0L60 60ZM12 60L30 25L48 60"/>','<circle cx="29" cy="29" r="18"/><circle cx="29" cy="29" r="30"/><circle cx="29" cy="29" r="6"/>']
+ return '<svg class="art" style="background:'+colors[i%6]+'" viewBox="0 0 58 58" fill="none" stroke="#fff1ce" stroke-width="6">'+shapes[i%4]+'</svg>'
+}
+function render(){
+ const grid=$('grid');grid.replaceChildren()
+ tabs.forEach((b,i)=>b.classList.toggle('active',i===page));$('find').hidden=page!==3
+ $('q').placeholder=$('field').value==='name'?'Search or browse popular stations':'Enter a '+$('field').value
+ $('heading').textContent=['Christmas radio','Your favorites','Through the decades','Worldwide radio','Browse by country','New Year’s party · Live radio'][page]
+ $('more').hidden=!nextPage
+ const mix=$('mix');mix.replaceChildren()
+ mix.hidden=!collections[page].length
+ for(const tag of collections[page]){
+  const b=document.createElement('button');b.textContent=tag
+  if(category===tag)b.className='chosen'
+  b.onclick=()=>loadCollection(tag)
+  mix.append(b)
+ }
+ const rows=page===1?fav:results
+ if(!rows.length)grid.textContent=page===1?'Select ☆ on a station to save it here.':empty
+ for(const row of rows){
+  const [n,g,u]=row, saved=fav.some(x=>x[2]===u)
+  const card=document.createElement('div')
+  card.className='card'+(u===station[2]?' selected':'')
+  card.innerHTML='<button class="station">'+art(n)+'<span><strong></strong><small></small></span></button><button class="star"></button>'
+  card.querySelector('strong').textContent=n;card.querySelector('small').textContent=g
+  card.firstChild.title=n;card.firstChild.onclick=()=>start(row)
+  const star=card.lastChild;star.textContent=saved?'★':'☆';star.classList.toggle('saved',saved)
+  star.ariaLabel=(saved?'Remove from favorites ':'Save ')+n
+  star.onclick=()=>{fav=saved?fav.filter(x=>x[2]!==u):[row,...fav];localStorage.fav=JSON.stringify(fav);render()}
+  grid.append(card)
+ }
+}
+function loadCollection(tag){
+ category=tag
+ const field=page===4?'country':(page===0||tag==='New Year'||tag==='Popular')?'name':'tag'
+ $('field').value=field
+ $('q').value=tag==='Popular'?'':tag
+ searchStations()
+}
+tabs.forEach((b,i)=>b.onclick=()=>{
+ if(page===i)return
+ revision++;results=[];nextPage=null;page=i
+ if(i===1)render()
+ else loadCollection(collections[i][0])
+})
+$('field').onchange=()=>{render();$('q').focus()}
+$('find').onsubmit=e=>{e.preventDefault();searchStations()}
+$('more').onclick=()=>searchStations(nextPage)
+async function searchStations(cursor=null){
+ const version=++revision, source=page
+ const params=cursor||{q:$('q').value.trim(),field:$('field').value,offset:0}
+ if(!cursor)results=[]
+ nextPage=null;empty='Searching…';render()
+ try{
+  
+  const data=await api('search',params)
+  if(version!==revision||page!==source)return
+  const rows=Array.isArray(data)?data:data.rows
+  if(data.more)nextPage={...params,offset:params.offset+80}
+  const unique=new Map([...results,...rows].map(r=>[r[2],r]))
+  results=[...unique.values()]
+  empty='No compatible streams found. Try another search.'
+ }catch(err){if(version===revision){empty=err.message;if(cursor){nextPage=cursor;note(empty)}}}
+ finally{if(version===revision)render()}
+}
+$('add').onclick=()=>$('custom').showModal()
+$('create').onsubmit=e=>{
+ e.preventDefault();const u=$('url').value
+ fav=[[$('name').value,'Custom station',u],...fav.filter(x=>x[2]!==u)]
+ localStorage.fav=JSON.stringify(fav);page=1;revision++;nextPage=null;render();$('custom').close();e.target.reset()
+}
+function volume(v){vol.value=v;$('level').textContent=v+'%'}
+vol.oninput=()=>{volume(vol.value);if(output==='pc')audio.volume=vol.value/100}
+vol.onchange=()=>{if(output!=='pc')api('volume',{value:vol.value}).catch(e=>note(e.message))}
+let controller,mediaUrl
+function resetAudio(){
+ controller?.abort()
+ audio.pause();audio.removeAttribute('src');audio.load()
+ if(mediaUrl)URL.revokeObjectURL(mediaUrl)
+}
+async function playPC(path){
+ resetAudio()
+ controller=new AbortController()
+ const signal=controller.signal
+ const response=await fetch(path,{signal})
+ if(!response.ok)throw Error('Station unavailable')
+ if(!window.MediaSource||!MediaSource.isTypeSupported('audio/mpeg')||!['audio/mp3','audio/mpeg'].includes(response.headers.get('Content-Type'))){
+  await response.body.cancel()
+  audio.src=path
+  return audio.play()
+ }
+ const media=new MediaSource()
+ mediaUrl=URL.createObjectURL(media)
+ audio.src=mediaUrl
+ await new Promise(resolve=>media.addEventListener('sourceopen',resolve,{once:true}))
+ const buffer=media.addSourceBuffer('audio/mpeg'), reader=response.body.getReader()
+ const updated=()=>new Promise(resolve=>buffer.addEventListener('updateend',resolve,{once:true}))
+ async function pump(){
+  while(!signal.aborted){
+   const {value,done}=await reader.read()
+   if(done){media.endOfStream();return}
+   if(audio.currentTime>45&&buffer.buffered.length&&buffer.buffered.start(0)<audio.currentTime-40){
+    buffer.remove(0,audio.currentTime-20);await updated()
+   }
+   buffer.appendBuffer(value);await updated()
+  }
+ }
+ pump().catch(()=>{if(!signal.aborted){resetAudio();active=false;display('Stream interrupted')}})
+ return audio.play()
+}
+async function stop(){
+ active=false;note()
+ if(output==='pc'){resetAudio()}
+ else if(output)await api('stop')
+ display('Stopped')
+}
+async function start(row){
+ if(busy)return
+ if(!row[2]){note('Pick a station below.');return}
+ station=row;render();note()
+ 
+ if(!output&&mobile){note('Scan the code on your PC first.');return}
+ if(!output){pending=true;choose();display('Choose an output');return}
+ busy=true;$('toggle').disabled=true
+ try{
+  display('Connecting…')
+  if(output==='pc'){const path=await api("preview",{url:row[2]});let timer
+   try{await Promise.race([playPC(path),new Promise((_,reject)=>{timer=setTimeout(reject,15000)})])}
+   catch(e){resetAudio();throw Error('Playback failed')}
+   finally{clearTimeout(timer)}}
+  else await api('play',{row})
+  active=true;started=Date.now();display(output==='pc'?'Live · PC audio':'Waiting for speaker')
+ }catch(e){active=false;display('Unable to play');note(output==='pc'?'Try another station or check your internet connection.':e.message)}
+ finally{busy=false;$('toggle').disabled=false}
+}
+audio.onerror=()=>{if(output==='pc'&&audio.hasAttribute('src')){active=false;display('Stream unavailable')}}
+audio.onended=()=>{active=false;display('Stream ended')}
+$('toggle').onclick=()=>active?stop().catch(e=>{display('Check speaker');note(e.message)}):start(station)
+async function connect(ip){
+ try{
+  const name=ip==='pc'?'PC audio':await api('connect',{ip})
+  const info=ip==='pc'?null:await api('status',{ip})
+  if(active&&output!==ip)await stop()
+  output=ip;localStorage.output=ip;$('device').textContent='◉  '+name+'  ▾'
+  vol.disabled=false;volume(info?info.volume:Math.round(audio.volume*100))
+  $('outputs').close();note();if(!active)display('Ready to tune in')
+  if(pending){pending=false;start(station)}
+ }catch(e){$('msg').textContent=e.message;if(!$('outputs').open)note('Saved speaker unavailable. Choose Connect SoundTouch to try again.')}
+}
+$('manual').onsubmit=e=>{e.preventDefault();connect($('ip').value.trim())}
+$('pc').onclick=()=>connect('pc')
+async function scan(){
+ if($('scan').disabled)return
+ $('scan').disabled=true;$('choices').replaceChildren();$('msg').textContent='Looking for speakers…'
+ try{
+  const list=await api('discover')
+  for(const [ip,name] of list){
+   const b=document.createElement('button');b.textContent=name+' · '+ip;b.onclick=()=>connect(ip);$('choices').append(b)
+  }
+  $('msg').textContent=list.length?'Select a speaker above.':'No speaker found. Enter its IP address from your router’s connected devices.'
+ }catch(e){$('msg').textContent=e.message}finally{$('scan').disabled=false}
+}
+function choose(){$('outputs').showModal();scan()}
+$('scan').onclick=scan;$('device').onclick=()=>{pending=false;choose()}
+$('phone').onclick=async()=>{
+ if(!output||output==='pc'){note('Connect a Wi-Fi SoundTouch first, then choose Phone remote.');choose();return}
+ try{
+  const data=await api('pair')
+  $('instructions').textContent='On the same Wi-Fi, scan this code with your phone camera. Open the link and pick a station. You can switch apps or lock the phone after starting playback.'
+  $('qr').src=data.qr;$('qr').hidden=false;$('pairing').showModal()
+ }catch(e){note(e.message)}
+}
+$('revoke').onclick=async()=>{await api('unpair');$('pairing').close();note('Phone access removed.')}
+async function sync(){
+ if((!mobile&&!output)||output==='pc'||busy)return
+ const ip=output,t=started
+ try{
+  const s=await api('status')
+  if(ip!==output||busy||t!==started)return
+  if(mobile){
+   if(!output)note();if(!output&&page===5)loadCollection('Party');output=s.ip;$('device').textContent='◉ '+s.name;vol.disabled=false
+  }
+  if(s.row&&(['Streaming to speaker','Waiting for speaker'].includes(s.state))&&(!active||station[2]!==s.row[2])){
+   station=s.row;active=true;started=Date.now();render()
+  }else if(!s.row&&active){active=false;display('Stopped')}
+  if(document.activeElement!==vol)volume(s.volume)
+  if(active){
+   if(!['Streaming to speaker','Waiting for speaker'].includes(s.state))active=false
+   display(s.state+(s.muted?' · Muted':''))
+   if(s.state==='Waiting for speaker'&&Date.now()-started>10000)note('Speaker has not connected. Check Windows Firewall for Wave Radio on private networks, or use PC audio.')
+   if(s.state==='Streaming to speaker')note()
+  }
+ }catch(e){note(e.message)}
+}
+setInterval(sync,3000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+audio.volume=.3;display('Ready to tune in');render()
+if(mobile){
+ $('phone').hidden=true;$('device').disabled=true;$('device').textContent='Connecting…'
+ document.querySelector('footer').textContent='Your PC streams to SoundTouch. You can lock this phone or switch apps.'
+ page=5;render();sync()
+}else if(localStorage.output)connect(localStorage.output)
+if(!mobile)loadCollection('Party')
+</script></html>
