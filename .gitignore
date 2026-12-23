@@ -1,0 +1,10 @@
+*
+!.gitignore
+!radio.py
+!discovery.py
+!test_radio.py
+!index.html
+!WaveRadio.spec
+!requirements.txt
+!README.md
+!Start Wave Radio.cmd
